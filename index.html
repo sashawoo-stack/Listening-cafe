@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>눈 오는 날 리스닝 카페</title>
 <meta name="claude:search" content="눈 오는 서울 골목과 불 켜진 카페를 3D로 자유롭게 걸어 다니는 리스닝 세션 프로토타입. 조이스틱으로 블록 아바타를 움직여 카페 문으로 들어가면 음악이 또렷해지고, 곡의 BPM에 맞춰 춤 동작을 고르고 채팅한다. 피부, 헤어, 옷, 소품을 바꿔 아바타를 꾸밀 수 있다. 저해상도 픽셀 느낌의 복셀 그래픽으로, 메타버스 음감회나 팬 리스닝 파티와 비슷하다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
@@ -16,10 +16,10 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--ink);color:var(--snow);font-family:var(--body);font-size:14px;line-height:1.5;overflow:hidden}
+html,body{height:100%;margin:0;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--snow);font-family:var(--body);font-size:14px;line-height:1.5;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 #070a20;padding:6px 10px;min-height:38px}
+button{touch-action:manipulation;cursor:pointer;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 #070a20;padding:6px 10px;min-height:38px}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #070a20}
 button:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 button.go{background:var(--lamp);border-color:#fff0c9;color:#2a1a08}
@@ -56,7 +56,7 @@ h1{font-family:var(--display);font-size:21px;line-height:1.25;margin:0;font-weig
 .row{display:flex;gap:8px;align-items:center}
 .row>*{min-width:0}
 .grow{flex:1}
-input[type=text]{background:rgba(11,16,48,.85);border:2px solid var(--line);padding:6px 8px;min-height:38px;width:100%}
+input[type=text]{background:rgba(11,16,48,.85);border:2px solid var(--line);padding:6px 8px;min-height:38px;width:100%;font-size:16px;-webkit-user-select:text;user-select:text;touch-action:manipulation} /* 16px 미만이면 아이폰이 입력할 때 화면을 확대한다 */
 label{font-size:12px;color:var(--dim);white-space:nowrap}
 </style>
   <section id="intro">
@@ -97,7 +97,7 @@ label{font-size:12px;color:var(--dim);white-space:nowrap}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #emos{display:flex;gap:6px}
 #emos button{min-width:40px;padding:2px 6px;font-size:14px;background:rgba(22,29,69,.85)}
-.moves{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 5px}
+.moves{touch-action:pan-x;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 5px}
 .moves button{flex:none;padding:4px 9px;font-size:12px;min-height:36px;background:rgba(22,29,69,.85);white-space:nowrap}
 #ctx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:rgba(11,16,48,.82);border:2px solid var(--lamp);font-size:12px}
 #ctx[hidden]{display:none}
@@ -143,10 +143,10 @@ label{font-size:12px;color:var(--dim);white-space:nowrap}
 #sheet[hidden]{display:none}
 .shead{display:flex;gap:8px;padding:10px 16px;border-bottom:2px solid var(--line)}
 .shead button{flex:1}
-#opts{flex:1;min-height:0;overflow-y:auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+#opts{touch-action:pan-y;flex:1;min-height:0;overflow-y:auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
 .opt{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
 .opt .name{font-size:12px;color:var(--dim)}
-.opt .vals{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 6px}
+.opt .vals{touch-action:pan-x pan-y;display:flex;gap:6px;overflow-x:auto;padding:3px 3px 6px}
 .vals button{flex:none;min-height:34px;padding:4px 9px;font-size:12px;white-space:nowrap}
 .vals button.sw{width:34px;padding:0}
 .vals button.sw[aria-pressed="true"]{outline:2px solid var(--lamp);outline-offset:1px;border-color:#fff}
@@ -196,7 +196,7 @@ function bindLook(gl){ // 한 손가락: 시점 회전, 두 손가락: 확대/�
     if(pts.size===1){camYaw-=(e.clientX-p.x)*.008;camPitch=Math.max(.05,Math.min(1.15,camPitch+(e.clientY-p.y)*.006))}
     p.x=e.clientX;p.y=e.clientY;
     if(pts.size===2){const d=gap();if(pinch>0&&d>0)setZoom(camZoom*pinch/d);pinch=d}});
-  for(const ev of['pointerup','pointercancel'])gl.addEventListener(ev,e=>{pts.delete(e.pointerId);pinch=0});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])gl.addEventListener(ev,e=>{pts.delete(e.pointerId);pinch=0});
   gl.addEventListener('wheel',e=>{if(!started)return;e.preventDefault();setZoom(camZoom*(1+e.deltaY*.0012))},{passive:false});
 }
 /* ---------- 장면 기본 ---------- */
@@ -695,7 +695,7 @@ function animate(a,ph,t){
 
 /* ---------- 음악: 밴드 음원. 박자는 미리 분석해 둔 BPM과 첫 박 위치로 맞춘다 ---------- */
 // bpm은 체감 박자(킥 패턴 기준), offset은 첫 마디 첫 박이 나오는 시각(초)
-const ARTIST='Monday Off With Bluesy',SONGS=[{src:'idunno.mp3',title:'idunno',bpm:69.9965,offset:.4834,dur:141.04},{src:'sindy5.mp3',title:'SINDY5',bpm:73.9985,offset:.0641,dur:166.35}];
+const ARTIST='Monday Off With Bluesy',SONGS=[{src:'idunno.mp3',title:'idunno',bpm:69.9965,offset:.4834,dur:141.04},{src:'sindy5.mp3',title:'SINDY5',bpm:73.9985,offset:.0641,dur:166.35},{src:'baby.mp3',title:'baby',bpm:89.998,offset:.0609,dur:115.38}];
 let SONG=SONGS[0],si=0;
 let an=null,fd=null,kE=0,sE=0,kPrev=0,sPrev=0,kAvg=0,sAvg=0,kAt=0,sAt=0,kHits=0,sHits=0;
 let wetG=null,panN=null;
@@ -792,7 +792,7 @@ let nextTalk=0;
 /* ---------- 실시간: Supabase Realtime 공개 채널. 연결되면 봇 대신 실제 접속자가 보인다 ---------- */
 const SB_URL='https://xghjqkonuqbplwbiykue.supabase.co',SB_KEY='sb_publishable_P2JCk2Y7-Ezeetzh95KLFg_yI4mhqU4'; // 공개용 키 (웹페이지에 넣도록 만든 값)
 const myId=Math.random().toString(36).slice(2,10),peers=new Map();
-let chan=null,online=false,lastSend=0,lastSent='',trackT=0,fxSendAt=0,chatSendAt=0;
+let chan=null,online=false,lastSend=0,lastSent='',trackT=0,fxSendAt=0,chatSendAt=0,joinedAt=0;
 // 남이 보낸 값은 믿지 않는다: 글자는 길이 제한, 숫자는 범위 제한, 코디는 아는 값만
 const clean=s=>String(s==null?'':s).replace(/[\u0000-\u001f]/g,'').slice(0,40);
 const BAD=/(시발|씨발|ㅅㅂ|병신|좆|fuck|shit)/gi,polite=s=>clean(s).replace(BAD,'♪♪');
@@ -804,7 +804,7 @@ function syncPeers(){
   const st=chan.presenceState();
   for(const id of Object.keys(st)){if(id===myId||peers.size>=120&&!peers.has(id))continue;
     const d=st[id][0]||{},name=clean(d.n).slice(0,10)||'손님',cfg=safeCfg(d.c),k=JSON.stringify(cfg);let p=peers.get(id);
-    if(!p){p=makeAvatar(name,cfg,1.5+Math.random()*3,2.5+Math.random(),0,'nod',false,0);Object.assign(p,{net:true,id,tx:p.x,tz:p.z,ty:0,tr:0,cfgKey:k});peers.set(id,p);everyone.push(p);addMsg('',name+' 님이 들어왔어요.','sys')}
+    if(!p){p=makeAvatar(name,cfg,1.5+Math.random()*3,2.5+Math.random(),0,'nod',false,0);Object.assign(p,{net:true,id,tx:p.x,tz:p.z,ty:0,tr:0,cfgKey:k});peers.set(id,p);everyone.push(p);if(performance.now()-joinedAt>4000)addMsg('',name+' 님이 들어왔어요.','sys')}
     else{if(k!==p.cfgKey){p.cfg=cfg;p.cfgKey=k;buildAvatar(p)}if(p.name!==name){p.name=name;p.tag.textContent=name}}}
   for(const [id,p] of peers)if(!st[id]){removeAvatar(p);peers.delete(id)}
   $('online').textContent='접속 '+(peers.size+1)+'명';lastSend=0; // 새로 온 사람이 내 위치를 알도록 다시 보낸다
@@ -829,7 +829,7 @@ function netStart(){
     chan=client.channel('cafe-main',{config:{broadcast:{self:false},presence:{key:myId}}});
     chan.on('presence',{event:'sync'},syncPeers).on('broadcast',{event:'pos'},e=>onPos(e.payload)).on('broadcast',{event:'chat'},e=>onChat(e.payload)).on('broadcast',{event:'fx'},e=>onFx(e.payload))
       .subscribe(st=>{
-        if(st==='SUBSCRIBED'){const first=!online;online=true;chan.track(myState());lastSend=0;
+        if(st==='SUBSCRIBED'){const first=!online;online=true;if(first)joinedAt=performance.now();chan.track(myState());lastSend=0;
           if(first){for(const n of npcs){n.off=true;n.root.visible=false;n.sprite.visible=false}$('online').hidden=false;$('online').textContent='접속 1명';$('btnNext').hidden=true;addMsg('','실시간으로 연결됐어요. 지금 들어와 있는 사람들이 보입니다.','sys');syncSong()}}
         else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')online=false});
   }catch(e){chan=null}
@@ -856,7 +856,14 @@ function joyMove(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r
 function joyEnd(){jx=jy=0;knob.style.transform=''}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();try{joy.setPointerCapture(e.pointerId)}catch(_){}joy._id=e.pointerId;joyMove(e)});
 joy.addEventListener('pointermove',e=>{if(joy._id===e.pointerId)joyMove(e)});
-for(const ev of['pointerup','pointercancel'])joy.addEventListener(ev,e=>{if(joy._id===e.pointerId){joy._id=null;joyEnd()}});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(joy._id===e.pointerId){joy._id=null;joyEnd()}});
+// 페이지 자체가 확대되지 않게: 두 손가락 벌리기, 두 번 탭, Ctrl+휠을 브라우저가 처리하지 못하게 한다
+for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+// 화면을 벗어났다 돌아오면 눌린 키와 스틱을 풀고, 실시간이면 곡 위치를 다시 맞춘다
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy._id=null;joyEnd();pts.clear()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!started)return;if(song&&song.paused)song.play().catch(()=>{});if(online){syncSong();lastSend=0}});
 
 
 function movePlayer(dt){
